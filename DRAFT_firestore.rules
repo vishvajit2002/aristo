@@ -1,0 +1,79 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // 1. Global Default Deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helpers
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming(req) {
+      return req.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidCandidate(cand) {
+      return cand.id is string && cand.id.size() <= 128
+        && cand.testId is string && cand.testId.size() <= 128
+        && cand.name is string && cand.name.size() <= 200
+        && cand.rollNumber is string && cand.rollNumber.size() <= 100
+        && cand.accessCode is string && cand.accessCode.size() <= 100
+        && cand.registeredAt is string
+        && cand.status in ['idle', 'precheck', 'testing', 'submitted', 'terminated']
+        && cand.score is int && cand.score >= 0
+        && cand.violations is int && cand.violations >= 0
+        && cand.progress is int && cand.progress >= 0
+        && cand.answers is map;
+    }
+
+    function isValidLog(log) {
+      return log.id is string && log.id.size() <= 128
+        && log.testId is string && log.testId.size() <= 128
+        && log.candidateId is string && log.candidateId.size() <= 128
+        && log.candidateName is string && log.candidateName.size() <= 200
+        && log.rollNumber is string && log.rollNumber.size() <= 100
+        && log.timestamp is string
+        && log.message is string && log.message.size() <= 1000
+        && log.type is string && log.type.size() <= 100;
+    }
+
+    // Collections matched to firebase-blueprint.json
+
+    // 1. Exams Config
+    match /exams/{examId} {
+      allow get, list: if isValidId(examId);
+      allow create, update: if isValidId(examId) 
+        && incoming(request).id is string && incoming(request).id.size() <= 128
+        && incoming(request).title is string && incoming(request).title.size() <= 200;
+      allow delete: if isValidId(examId);
+    }
+
+    // 2. Candidates Registry
+    match /candidates/{candidateId} {
+      allow get, list: if isValidId(candidateId);
+      allow create: if isValidId(candidateId) && isValidCandidate(incoming(request)) 
+        && incoming(request).id == candidateId;
+      allow update: if isValidId(candidateId) && isValidCandidate(incoming(request)) 
+        && incoming(request).id == candidateId;
+      allow delete: if isValidId(candidateId);
+    }
+
+    // 3. Violation Logs
+    match /logs/{logId} {
+      allow get, list: if isValidId(logId);
+      allow create: if isValidId(logId) && isValidLog(incoming(request)) 
+        && incoming(request).id == logId;
+      allow update: if isValidId(logId) && isValidLog(incoming(request)) 
+        && incoming(request).id == logId;
+      allow delete: if isValidId(logId);
+    }
+  }
+}

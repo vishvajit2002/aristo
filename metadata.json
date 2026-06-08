@@ -1,0 +1,6 @@
+{
+  "name": "ExamPortal",
+  "description": "An interactive secure examination system with real-time video monitoring, cheat prevention, and flexible student credentialing.",
+  "requestFramePermissions": ["camera", "microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

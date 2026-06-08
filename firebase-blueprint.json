@@ -1,0 +1,80 @@
+{
+  "entities": {
+    "Question": {
+      "title": "Question",
+      "description": "An individual MCQ question in the exam.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "text": { "type": "string" },
+        "options": { "type": "array" },
+        "correct": { "type": "integer" },
+        "marks": { "type": "integer" }
+      },
+      "required": ["id", "text", "options", "correct", "marks"]
+    },
+    "Exam": {
+      "title": "Exam Setup",
+      "description": "Configuration and questions for an examination test.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "duration": { "type": "integer" },
+        "questions": { "type": "array" }
+      },
+      "required": ["id", "title", "duration", "questions"]
+    },
+    "Candidate": {
+      "title": "Exam Candidate",
+      "description": "A candidate registered for a specific test and their real-time state.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "testId": { "type": "string" },
+        "name": { "type": "string" },
+        "rollNumber": { "type": "string" },
+        "accessCode": { "type": "string" },
+        "registeredAt": { "type": "string" },
+        "status": { "type": "string", "enum": ["idle", "precheck", "testing", "submitted", "terminated"] },
+        "score": { "type": "integer" },
+        "violations": { "type": "integer" },
+        "progress": { "type": "integer" },
+        "answers": { "type": "object" },
+        "submitTime": { "type": "string" },
+        "startedAt": { "type": "string" }
+      },
+      "required": ["id", "testId", "name", "rollNumber", "accessCode", "registeredAt", "status", "score", "violations", "progress", "answers"]
+    },
+    "ViolationLog": {
+      "title": "Violation Log",
+      "description": "A proctor log entry tracking a system alert or state transitions.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "testId": { "type": "string" },
+        "candidateId": { "type": "string" },
+        "candidateName": { "type": "string" },
+        "rollNumber": { "type": "string" },
+        "timestamp": { "type": "string" },
+        "message": { "type": "string" },
+        "type": { "type": "string" }
+      },
+      "required": ["id", "testId", "candidateId", "candidateName", "rollNumber", "timestamp", "message", "type"]
+    }
+  },
+  "firestore": {
+    "/exams/{examId}": {
+      "schema": "Exam",
+      "description": "Multiple test exam configurations."
+    },
+    "/candidates/{candidateId}": {
+      "schema": "Candidate",
+      "description": "The admission registry and real-time exam progress of each candidate mapped to their testId."
+    },
+    "/logs/{logId}": {
+      "schema": "ViolationLog",
+      "description": "High-precision proctor surveillance logs per test."
+    }
+  }
+}
